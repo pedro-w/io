@@ -129,7 +129,7 @@ IO_METHOD(IoSeq, asBinaryUnsignedInteger) {
     } else if (byteCount == 4) {
         return IONUMBER(*((const uint32_t *)bytes));
     } else {
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "Sequence is %i bytes but only conversion of 1, 2, or 4 "
                        "bytes is supported",
                        byteCount);
@@ -154,7 +154,7 @@ IO_METHOD(IoSeq, asBinarySignedInteger) {
     } else if (byteCount == 4) {
         return IONUMBER(*((const int32_t *)bytes));
     } else {
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "Sequence is %i bytes but only conversion of 1, 2, or 4 "
                        "bytes is supported",
                        byteCount);
@@ -179,7 +179,7 @@ IO_METHOD(IoSeq, asBinaryNumber) {
     }
 
     if (max < bc) {
-        IoState_error_(
+        return IoState_error_(
             IOSTATE, m,
             "requested first %i bytes, but Sequence only contains %i bytes", bc,
             max);
@@ -250,15 +250,13 @@ IOVM_API IO_METHOD(IoSeq, parseJson) {
     char *value = IoSeq_asCString(self);
 
     if (IoSeq_rawSizeInBytes(self) == 0) {
-        IoState_error_(IOSTATE, m, "Can't parse empty string.");
-        return IONIL(self);
+        return IoState_error_(IOSTATE, m, "Can't parse empty string.");
     }
 
     output = json_parse_string_with_comments(value);
 
     if (!output) {
-        IoState_error_(IOSTATE, m, "Can't parse JSON.");
-        return IONIL(self);
+        return IoState_error_(IOSTATE, m, "Can't parse JSON.");
     }
 
     result = parse_json_object(self, json_object(output));
@@ -467,7 +465,7 @@ IO_METHOD(IoSeq, between) {
     } else if (ISNIL(fromSeq)) {
         start = 0;
     } else {
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "Nil or Sequence argument required for arg 0, not a %s",
                        IoObject_name((IoObject *)fromSeq));
     }
@@ -483,7 +481,7 @@ IO_METHOD(IoSeq, between) {
     } else if (ISNIL(toSeq)) {
         end = UArray_size(DATA(self));
     } else {
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "Nil or Sequence argument required for arg 1, not a %s",
                        IoObject_name((IoObject *)toSeq));
     }
@@ -524,10 +522,9 @@ IO_METHOD(IoSeq, findSeqs) {
         LIST_FOREACH(
             delims, i, s,
             if (!ISSEQ((IoSeq *)s)) {
-                IoState_error_(IOSTATE, m,
+                return IoState_error_(IOSTATE, m,
                                "requires Sequences as arguments, not %ss",
                                IoObject_name((IoSeq *)s));
-                return IONIL(self);
             }
 
             index = UArray_find_from_(DATA(self), DATA(((IoSeq *)s)), f);
@@ -767,7 +764,7 @@ List *IoSeq_byteArrayListForSeqList(IoSeq *self, IoObject *locals, IoMessage *m,
         args, i, s,
         if (!ISSEQ((IoSeq *)s)) {
             List_free(list);
-            IoState_error_(IOSTATE, m,
+            (void) IoState_error_(IOSTATE, m,
                            "requires Sequences as arguments, not %ss",
                            IoObject_name((IoSeq *)s));
             return NULL;
@@ -794,7 +791,7 @@ IoObject *IoSeq_splitToFunction(IoSeq *self, IoObject *locals, IoMessage *m,
 
     for (i = 0; i < List_size(others); i++) {
         if (UArray_size(List_at_(others, i)) == 0) {
-            IoState_error_(IOSTATE, m, "empty string argument");
+            (void) IoState_error_(IOSTATE, m, "empty string argument");
             List_free(others);
             return output;
         }
@@ -870,15 +867,15 @@ IO_METHOD(IoSeq, fromBase) {
 
     if (errno == EINVAL) {
         errno = 0;
-        IoState_error_(IOSTATE, m, "conversion from base %i not supported",
+        return IoState_error_(IOSTATE, m, "conversion from base %i not supported",
                        base);
     } else if (errno == ERANGE) {
         errno = 0;
-        IoState_error_(IOSTATE, m, "resulting value \"%s\" was out of range",
+        return IoState_error_(IOSTATE, m, "resulting value \"%s\" was out of range",
                        s);
     } else if (*s == 0 || *tail != 0 || errno != 0) {
         errno = 0;
-        IoState_error_(IOSTATE, m, "conversion of \"%s\" to base %i failed", s,
+        return IoState_error_(IOSTATE, m, "conversion of \"%s\" to base %i failed", s,
                        base);
     }
 
@@ -897,7 +894,7 @@ IO_METHOD(IoSeq, toBase) {
     uintptr_t n = 0;
 
     if (base < 2 || base > 36) {
-        IoState_error_(IOSTATE, m, "conversion to base %i not supported", base);
+        return IoState_error_(IOSTATE, m, "conversion to base %i not supported", base);
     }
 
 #if defined(_MSC_VER) || defined(__MINGW32__)
@@ -1032,11 +1029,10 @@ IO_METHOD(IoSeq, cloneAppendSeq) {
     }
 
     if (!ISSEQ(other)) {
-        IoState_error_(
+        return IoState_error_(
             IOSTATE, m,
             "argument 0 to method '%s' must be a number or string, not a '%s'",
             CSTRING(IoMessage_name(m)), IoObject_name(other));
-        return IONIL(self);
     }
 
     if (UArray_size(DATA(other)) == 0) {

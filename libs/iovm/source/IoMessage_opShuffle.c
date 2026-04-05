@@ -205,7 +205,7 @@ void Levels_attachToTopAndPush(Levels *self, IoMessage *msg, int precedence) {
     {
         // TODO: Check for overflow of the pool.
         if (self->currentLevel >= IO_OP_MAX_LEVEL) {
-            IoState_error_(IoObject_state(msg), NULL,
+            (void) IoState_error_(IoObject_state(msg), NULL,
                            "compile error: Overflowed operator stack. Only %d "
                            "levels of operators currently supported.",
                            IO_OP_MAX_LEVEL - 1);
@@ -285,7 +285,7 @@ int Levels_levelForOp(Levels *self, char *messageName, IoSymbol *messageSymbol,
     if (ISNUMBER(value)) {
         int precedence = IoNumber_asInt((IoNumber *)value);
         if (precedence < 0 || precedence >= IO_OP_MAX_LEVEL) {
-            IoState_error_(IoObject_state(msg), msg,
+            (void) IoState_error_(IoObject_state(msg), msg,
                            "compile error: Precedence for operators must be "
                            "between 0 and %d. Precedence was %d.",
                            IO_OP_MAX_LEVEL - 1, precedence);
@@ -293,14 +293,13 @@ int Levels_levelForOp(Levels *self, char *messageName, IoSymbol *messageSymbol,
 
         return precedence;
     } else {
-        IoState_error_(
+        (void) IoState_error_(
             IoObject_state(msg), msg,
             "compile error: Value for '%s' in Message OperatorTable operators "
             "is not a number. Values in the OperatorTable operators are "
             "numbers which indicate the precedence of the operator.",
             messageName);
-        return -1; // The C compiler does not know that IoState_error_() will
-                   // never return.
+        return -1; 
     }
 }
 
@@ -327,8 +326,7 @@ IoSymbol *Levels_nameForAssignOperator(Levels *self, IoState *state,
                             "Values in the OperatorTable assignOperators are "
                             "symbols which are the name of the operator.";
 
-        IoState_error_(IoObject_state(msg), msg, error, operatorString);
-        return NULL; // To keep the compiler happy.
+        return IoState_error_(IoObject_state(msg), msg, error, operatorString);
     }
 }
 
@@ -360,7 +358,7 @@ void Levels_attach(Levels *self, IoMessage *msg, List *expressions) {
             // Could be handled as, message(:= 42) -> setSlot(nil, 42)
             const char *text =
                 "compile error: %s requires an expression to its left.";
-            IoState_error_(state, msg, text, messageName);
+            (void) IoState_error_(state, msg, text, messageName);
             return;
         }
 
@@ -402,7 +400,7 @@ void Levels_attach(Levels *self, IoMessage *msg, List *expressions) {
         }
 
         if (msgArgCount > 1) { // setSlot("a") :=(b, c, d) e ;
-            IoState_error_(state, msg,
+            (void) IoState_error_(state, msg,
                            "compile error: Assign operator passed multiple "
                            "arguments, e.g., a := (b, c).",
                            messageName);
@@ -465,7 +463,7 @@ void Levels_attach(Levels *self, IoMessage *msg, List *expressions) {
 
             // if (mn == NULL || IoMessage_rawIsEOL(mn))
             if (mn == NULL || name == semi) {
-                IoState_error_(state, msg,
+                (void) IoState_error_(state, msg,
                                "compile error: %s must be followed by a value.",
                                messageName);
             }

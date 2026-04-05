@@ -35,7 +35,7 @@ character encoding
 
 static void IoAssertNotSymbol(IoSeq *self, IoMessage *m) {
     if (ISSYMBOL(self)) {
-        IoState_error_(IOSTATE, m,
+        (void) IoState_error_(IOSTATE, m,
                        "'%s' cannot be called on an immutable Sequence",
                        CSTRING(IoMessage_name(m)));
     }
@@ -309,7 +309,7 @@ IO_METHOD(IoSeq, setSize) {
 
 void IoSeq_rawPio_reallocateToSize_(IoSeq *self, size_t size) {
     if (ISSYMBOL(self)) {
-        IoState_error_(IOSTATE, NULL,
+        (void) IoState_error_(IOSTATE, NULL,
                        "attempt to resize an immutable Sequence");
         return;
     }
@@ -556,7 +556,7 @@ IO_METHOD(IoSeq, replaceMap) {
         if (ISSEQ(otherSeq)) {
             UArray_replace_with_(ba, DATA(subSeq), DATA(otherSeq));
         } else {
-            IoState_error_(IOSTATE, m,
+            return IoState_error_(IOSTATE, m,
                            "argument 0 to method '%s' must be a Map with "
                            "Sequence values, not '%s'",
                            CSTRING(IoMessage_name(m)), IoObject_name(otherSeq));
@@ -586,9 +586,8 @@ IO_METHOD(IoSeq, translate) {
     IO_ASSERT_NOT_SYMBOL(self);
 
     if (UArray_size(tc) != UArray_size(fc)) {
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "translation strings must be of the same length");
-        return IONIL(self);
     }
 
     UArray_translate(ba, fc, tc);

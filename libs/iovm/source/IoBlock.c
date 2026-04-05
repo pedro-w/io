@@ -383,8 +383,7 @@ IO_METHOD(IoBlock, code_) {
     if (newM) {
         DATA(self)->message = IOREF(newM);
     } else {
-        IoState_error_(IOSTATE, m, "no messages found in compile string");
-        return IONIL(self);
+        return IoState_error_(IOSTATE, m, "no messages found in compile string");
     }
 
     return self;

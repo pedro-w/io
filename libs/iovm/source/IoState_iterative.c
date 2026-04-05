@@ -106,7 +106,7 @@ IoEvalFrame *IoState_pushFrame_(IoState *state) {
     state->frameDepth++;
 
     if (state->frameDepth > state->maxFrameDepth) {
-        IoState_error_(state, NULL, "Stack overflow: frame depth exceeded %d",
+        return IoState_error_(state, NULL, "Stack overflow: frame depth exceeded %d",
                       state->maxFrameDepth);
     }
 

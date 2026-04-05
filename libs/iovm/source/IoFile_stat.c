@@ -86,7 +86,7 @@ IO_METHOD(IoFile, stat) {
 
     if (stat(UTF8CSTRING(DATA(self)->path),
              (struct stat *)(DATA(self)->info)) != 0) {
-        IoState_error_(IOSTATE, m, "unable to stat '%s': %s",
+        return IoState_error_(IOSTATE, m, "unable to stat '%s': %s",
                        UTF8CSTRING(DATA(self)->path), strerror(errno));
     }
 
@@ -226,7 +226,7 @@ IO_METHOD(IoFile, isLink) {
     struct stat buf;
 
     if (lstat(UTF8CSTRING(DATA(self)->path), &buf) != 0) {
-        IoState_error_(IOSTATE, m, "unable to stat '%s': %s",
+        return IoState_error_(IOSTATE, m, "unable to stat '%s': %s",
                        UTF8CSTRING(DATA(self)->path), strerror(errno));
     }
 

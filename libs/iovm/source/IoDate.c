@@ -154,7 +154,7 @@ IoDate *IoDate_fromSerialization(IoDate *self, IoObject *locals, IoMessage *m) {
 
     UArray_setItemType_(serialization, CTYPE_int32_t);
     if (UArray_size(serialization) != 4) {
-        IoState_error_(
+        (void) IoState_error_(
             IOSTATE, self,
             "Expected a serialization sequence comprising 4 int32 items.");
         UArray_free(serialization);

@@ -207,8 +207,7 @@ IO_METHOD(IoObject, daemon) {
 }
 #else
 IO_METHOD(IoObject, daemon) {
-    IoState_error_(IOSTATE, self, "no daemon function found on this platform.");
-    return self;
+    return IoState_error_(IOSTATE, self, "no daemon function found on this platform.");
 }
 #endif
 #endif

@@ -178,10 +178,9 @@ IoObject *IoCFunction_activate(IoCFunction *self, IoObject *target,
     {
         char *a = (char *)IoTag_name(t);
         char *b = (char *)IoTag_name(IoObject_tag(target));
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "CFunction defined for type %s but called on type %s", a,
                        b);
-        return IOSTATE->ioNil;
     }
 
     // IoState_pushRetainPool(state);

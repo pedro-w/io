@@ -751,16 +751,16 @@ double IoObject_doubleGetSlot_(IoObject *self, IoSymbol *slotName) {
     IoObject *v = IoObject_rawGetSlot_(self, slotName);
 
     if (!v) {
-        IoState_error_(IOSTATE, NULL, "missing slot %s in %s",
+        (void) IoState_error_(IOSTATE, NULL, "missing slot %s in %s",
                        CSTRING(slotName), IoObject_name(self));
-        return 0;
+        return 0.0;
     }
 
     if (!ISNUMBER(v)) {
-        IoState_error_(
+        (void) IoState_error_(
             IOSTATE, NULL, "slot %s in %s must be a number, not a %s",
             CSTRING(slotName), IoObject_name(self), IoObject_name(v));
-        return 0;
+        return 0.0;
     }
 
     return CNUMBER(v);
@@ -770,16 +770,14 @@ IoObject *IoObject_symbolGetSlot_(IoObject *self, IoSymbol *slotName) {
     IoObject *v = IoObject_rawGetSlot_(self, slotName);
 
     if (!v) {
-        IoState_error_(IOSTATE, NULL, "missing slot %s in %s",
+        return IoState_error_(IOSTATE, NULL, "missing slot %s in %s",
                        CSTRING(slotName), IoObject_name(self));
-        return NULL;
     }
 
     if (!ISSYMBOL(v)) {
-        IoState_error_(
+        return IoState_error_(
             IOSTATE, NULL, "slot %s in %s must be a symbol, not a %s",
             CSTRING(slotName), IoObject_name(self), IoObject_name(v));
-        return NULL;
     }
 
     return v;
@@ -789,12 +787,12 @@ IoObject *IoObject_seqGetSlot_(IoObject *self, IoSymbol *slotName) {
     IoObject *v = IoObject_rawGetSlot_(self, slotName);
 
     if (!v) {
-        IoState_error_(IOSTATE, NULL, "missing slot %s in %s",
+        return IoState_error_(IOSTATE, NULL, "missing slot %s in %s",
                        CSTRING(slotName), IoObject_name(self));
     }
 
     if (!ISSEQ(v)) {
-        IoState_error_(
+        return IoState_error_(
             IOSTATE, NULL, "slot %s in %s must be a sequence, not a %s",
             CSTRING(slotName), IoObject_name(self), IoObject_name(v));
     }
@@ -1126,12 +1124,11 @@ IO_METHOD(IoObject, localsUpdateSlot) {
         }
     }
 
-    IoState_error_(IOSTATE, m,
+    return IoState_error_(IOSTATE, m,
                    "updateSlot - slot with name `%s' not found in `%s'. Use := "
                    "to create slots.",
                    CSTRING(slotName), IoObject_name(self));
 
-    return IONIL(self);
 }
 
 IO_METHOD(IoObject, protoUpdateSlot_to_) {
@@ -1148,7 +1145,7 @@ IO_METHOD(IoObject, protoUpdateSlot_to_) {
         IoObject_inlineSetSlot_to_(self, slotName, slotValue);
         IOSTATE->slotVersion++;
     } else {
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "Slot %s not found. Must define slot using := operator "
                        "before updating.",
                        CSTRING(slotName));
@@ -1315,7 +1312,7 @@ IoObject *IoObject_rawDoString_label_(IoObject *self, IoSymbol *string,
     IoState *state = IOSTATE;
 
     if (!ISSEQ(string)) {
-        IoState_error_(
+        return IoState_error_(
             state, NULL,
             "IoObject_rawDoString_label_ requires a string argument");
     }
@@ -1343,8 +1340,7 @@ IoObject *IoObject_rawDoString_label_(IoObject *self, IoSymbol *string,
             return IoMessage_locals_performOn_(newMessage, self, self);
         }
 
-        IoState_error_(state, NULL, "no message compiled\n");
-        return IONIL(self);
+        return IoState_error_(state, NULL, "no message compiled\n");
     }
 }
 
@@ -1411,8 +1407,7 @@ IO_METHOD(IoObject, doString) {
         IoState_popCollectorPause(state);
 
         if (!codeMsg) {
-            IoState_error_(state, m, "doString: failed to compile string");
-            return state->ioNil;
+            return IoState_error_(state, m, "doString: failed to compile string");
         }
 
         if (FRAME_DATA(state->currentFrame)->message == m) {
@@ -1466,9 +1461,8 @@ IO_METHOD(IoObject, doFile) {
         IoState_popCollectorPause(state);
 
         if (!codeMsg) {
-            IoState_error_(state, m, "doFile: failed to compile file %s",
+            return IoState_error_(state, m, "doFile: failed to compile file %s",
                           CSTRING(path));
-            return state->ioNil;
         }
 
         if (FRAME_DATA(state->currentFrame)->message == m) {
@@ -2087,7 +2081,7 @@ IoSeq *IoObject_asString_(IoObject *self, IoMessage *m) {
     */
 
     if (!ISSEQ(result)) {
-        IoState_error_(IOSTATE, m, "%s asString didn't return a Sequence",
+        return IoState_error_(IOSTATE, m, "%s asString didn't return a Sequence",
                        IoObject_name(self));
     }
 

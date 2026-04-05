@@ -233,7 +233,7 @@ int IoList_checkIndex(IoList *self, IoMessage *m, char allowsExtending,
     }
 
     if (index < 0 || (size_t)index >= max) {
-        IoState_error_(IOSTATE, m, "index out of bounds\n");
+        (void) IoState_error_(IOSTATE, m, "index out of bounds\n");
         return 1;
     }
     return 0;
@@ -366,8 +366,7 @@ void IoList_sliceArguments(IoList *self, IoObject *locals, IoMessage *m,
                 ? IoMessage_locals_intArgAt_(m, locals, 2)
                 : 1;
     if (*step == 0) {
-        IoState_error_(IOSTATE, m, "Io Assertion 'step cannot be equal to zero'");
-        return;
+        (void) IoState_error_(IOSTATE, m, "Io Assertion 'step cannot be equal to zero'");
     }
 
     *start = IoMessage_locals_intArgAt_(m, locals, 0);
@@ -638,8 +637,7 @@ IO_METHOD(IoList, appendSeq) {
         IOASSERT(ISLIST(other), "requires List objects as arguments");
 
         if (other == self) {
-            IoState_error_(IOSTATE, m, "can't add a list to itself\n");
-            return IONIL(self);
+            return IoState_error_(IOSTATE, m, "can't add a list to itself\n");
         } else {
             List *selfList = DATA(self);
             List *otherList = DATA(other);

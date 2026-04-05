@@ -15,12 +15,11 @@
 
 #define IOASSERT(value, message)                                               \
     if (!(value)) {                                                            \
-        IoState_error_(IOSTATE, m, "Io Assertion '%s'", message);              \
-        return IONIL(self);                                                    \
+        return IoState_error_(IOSTATE, m, "Io Assertion '%s'", message);              \
     }
 #define IOASSERT0(value, message)                                              \
     if (!(value)) {                                                            \
-        IoState_error_(IOSTATE, m, "Io Assertion '%s'", message);              \
+        (void) IoState_error_(IOSTATE, m, "Io Assertion '%s'", message);              \
         return NULL;                                                           \
     }
 

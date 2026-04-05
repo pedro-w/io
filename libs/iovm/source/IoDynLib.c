@@ -148,7 +148,7 @@ IoDynLib *IoDynLib_open(IoDynLib *self, IoObject *locals, IoMessage *m) {
     DynLib_open(DATA(self));
 
     if (DynLib_error(DATA(self))) {
-        IoState_error_(IOSTATE, m, "Error loading object '%s': '%s'",
+        return IoState_error_(IOSTATE, m, "Error loading object '%s': '%s'",
                        DynLib_path(DATA(self)), DynLib_error(DATA(self)));
     }
 
@@ -370,16 +370,14 @@ IoDynLib *IoDynLib_justCall(IoDynLib *self, IoObject *locals, IoMessage *m,
     // printf("DynLib calling '%s'\n", CSTRING(callName));
 
     if (f == NULL) {
-        IoState_error_(IOSTATE, m, "Error resolving call '%s'.",
+        return IoState_error_(IOSTATE, m, "Error resolving call '%s'.",
                        CSTRING(callName));
-        return IONIL(self);
     }
 
     if (IoMessage_argCount(m) > 9) {
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "Error, too many arguments (%i) to call '%s'.",
                        IoMessage_argCount(m) - 1, CSTRING(callName));
-        return IONIL(self);
     }
 
     if (IoMessage_argCount(m) > 1) {
@@ -460,16 +458,14 @@ IoDynLib *IoDynLib_callPluginInitFunc(IoDynLib *self, IoObject *locals,
     void *f = DynLib_pointerForSymbolName_(
         DATA(self), CSTRING(IoMessage_locals_symbolArgAt_(m, locals, 0)));
     if (f == NULL) {
-        IoState_error_(IOSTATE, m, "Error resolving call '%s'.",
+        return IoState_error_(IOSTATE, m, "Error resolving call '%s'.",
                        CSTRING(IoMessage_locals_symbolArgAt_(m, locals, 0)));
-        return IONIL(self);
     }
 
     if (IoMessage_argCount(m) < 1) {
-        IoState_error_(
+        return IoState_error_(
             IOSTATE, m,
             "Error, you must give an init function name to check for.");
-        return IONIL(self);
     }
 
     params = io_calloc(1, sizeof(intptr_t) * 2);

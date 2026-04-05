@@ -526,7 +526,7 @@ int IoMessage_argCount(IoMessage *self) {
 void IoMessage_assertArgCount_receiver_(IoMessage *self, int n,
                                         IoObject *receiver) {
     if (List_size(DATA(self)->args) < n) {
-        IoState_error_(IOSTATE, self, "[%s %s] requires %i arguments\n",
+        (void) IoState_error_(IOSTATE, self, "[%s %s] requires %i arguments\n",
                        IoObject_name(receiver), CSTRING(DATA(self)->name), n);
     }
 }
@@ -535,7 +535,7 @@ void IoMessage_locals_numberArgAt_errorForType_(IoMessage *self,
                                                 IoObject *locals, int n,
                                                 const char *typeName) {
     IoObject *v = IoMessage_locals_valueArgAt_(self, locals, n);
-    IoState_error_(IOSTATE, self,
+    (void) IoState_error_(IOSTATE, self,
                    "argument %i to method '%s' must be a %s, not a '%s'", n,
                    CSTRING(DATA(self)->name), typeName, IoObject_name(v));
 }
@@ -570,7 +570,7 @@ size_t IoMessage_locals_sizetArgAt_(IoMessage *self, IoObject *locals, int n) {
     long v = IoNumber_asLong(IoMessage_locals_numberArgAt_(self, locals, n));
 
     if (v < 0) {
-        IoState_error_(IOSTATE, self,
+        (void) IoState_error_(IOSTATE, self,
                        "IoMessage_locals_sizetArgAt_ attempt to get size_t "
                        "value from negative number %i",
                        v);
@@ -1000,7 +1000,7 @@ IO_METHOD(IoMessage, setArguments) {
         newArgs, i, argMessage,
 
         if (!ISMESSAGE((IoMessage *)argMessage)) {
-            IoState_error_(
+            return IoState_error_(
                 IOSTATE, m,
                 "arguments_() takes a list containing only Message objects");
         }

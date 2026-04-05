@@ -436,9 +436,8 @@ IO_METHOD(IoFile, open) {
             IoFile_create(self);
 
             if (!IoFile_justExists(self)) {
-                IoState_error_(IOSTATE, m, "unable to create file '%s': %s",
+                return IoState_error_(IOSTATE, m, "unable to create file '%s': %s",
                                UTF8CSTRING(DATA(self)->path), strerror(errno));
-                return IONIL(self);
             }
         }
 
@@ -446,9 +445,8 @@ IO_METHOD(IoFile, open) {
     }
 
     if (DATA(self)->stream == NULL) {
-        IoState_error_(IOSTATE, m, "unable to open file path '%s': %s",
+        return IoState_error_(IOSTATE, m, "unable to open file path '%s': %s",
                        UTF8CSTRING(DATA(self)->path), strerror(errno));
-        return IONIL(self);
     }
 
     return self;
@@ -488,10 +486,9 @@ IO_METHOD(IoFile, reopen) {
             DATA(self)->stream = fp;
         } else {
             printf("%i:%s\n", errno, strerror(errno));
-            IoState_error_(
+            return IoState_error_(
                 IOSTATE, m, "unable to reopen to file '%s' with mode %s.",
                 UTF8CSTRING(DATA(self)->path), CSTRING(DATA(self)->mode));
-            return IONIL(self);
         }
     }
 
@@ -530,7 +527,7 @@ IO_METHOD(IoFile, popen) {
     DATA(self)->stream = popen(UTF8CSTRING(DATA(self)->path), "r");
 #endif
     if (DATA(self)->stream == NULL) {
-        IoState_error_(IOSTATE, m, "error executing file path '%s'",
+        return IoState_error_(IOSTATE, m, "error executing file path '%s'",
                        UTF8CSTRING(DATA(self)->path));
     }
 
@@ -566,7 +563,7 @@ IoObject *IoFile_rawAsString(IoFile *self) {
         return IoState_symbolWithUArray_copy_(IOSTATE, ba, 0);
     } else {
         UArray_free(ba);
-        IoState_error_(IOSTATE, NULL, "unable to read file '%s'",
+        return IoState_error_(IOSTATE, NULL, "unable to read file '%s'",
                        UTF8CSTRING(DATA(self)->path));
     }
 
@@ -592,7 +589,7 @@ IO_METHOD(IoFile, contents) {
         return IoSeq_newWithUArray_copy_(IOSTATE, ba, 0);
     } else {
         UArray_free(ba);
-        IoState_error_(IOSTATE, m, "unable to read file '%s'",
+        return IoState_error_(IOSTATE, m, "unable to read file '%s'",
                        UTF8CSTRING(DATA(self)->path));
     }
 
@@ -614,7 +611,7 @@ IO_METHOD(IoFile, asBuffer) {
         return IoSeq_newWithUArray_copy_(IOSTATE, ba, 0);
     } else {
         UArray_free(ba);
-        IoState_error_(IOSTATE, m, "unable to read file '%s'",
+        return IoState_error_(IOSTATE, m, "unable to read file '%s'",
                        UTF8CSTRING(DATA(self)->path));
     }
 
@@ -662,7 +659,7 @@ IO_METHOD(IoFile, remove) {
 #endif
 
     if (error && IoFile_justExists(self)) {
-        IoState_error_(IOSTATE, m, "error removing file '%s'",
+        return IoState_error_(IOSTATE, m, "error removing file '%s'",
                        UTF8CSTRING(DATA(self)->path));
     }
     return self;
@@ -697,7 +694,7 @@ IO_METHOD(IoFile, moveTo_) {
         error = rename(fromPath, toPath);
 
         if (error) {
-            IoState_error_(IOSTATE, m, "error moving file '%s' to '%s'",
+            return IoState_error_(IOSTATE, m, "error moving file '%s' to '%s'",
                            fromPath, toPath);
         }
     }
@@ -722,7 +719,7 @@ IO_METHOD(IoFile, write) {
         UArray_writeToCStream_(IoSeq_rawUArray(string), DATA(self)->stream);
 
         if (ferror(DATA(self)->stream) != 0) {
-            IoState_error_(IOSTATE, m, "error writing to file '%s'",
+            return IoState_error_(IOSTATE, m, "error writing to file '%s'",
                            UTF8CSTRING(DATA(self)->path));
         }
     }
@@ -797,9 +794,8 @@ IO_METHOD(IoFile, readLine) {
         if (error != 0) {
             UArray_free(ba);
             clearerr(DATA(self)->stream);
-            IoState_error_(IOSTATE, m, "error reading from file '%s'",
+            return IoState_error_(IOSTATE, m, "error reading from file '%s'",
                            UTF8CSTRING(DATA(self)->path));
-            return IONIL(self);
         }
 
         return IoSeq_newWithUArray_copy_(IOSTATE, ba, 0);
@@ -819,7 +815,7 @@ UArray *IoFile_readUArrayOfLength_(IoFile *self, IoObject *locals,
     if (ferror(DATA(self)->stream) != 0) {
         clearerr(DATA(self)->stream);
         UArray_free(ba);
-        IoState_error_(IOSTATE, m, "error reading file '%s'",
+        (void)IoState_error_(IOSTATE, m, "error reading file '%s'",
                        UTF8CSTRING(DATA(self)->path));
     }
 
@@ -901,7 +897,7 @@ IO_METHOD(IoFile, position_) {
     if (IOSTATE->errorRaised) return IONIL(self);
 
     if (fseek(DATA(self)->stream, pos, 0) != 0) {
-        IoState_error_(IOSTATE, m, "unable to set position %i file path '%s'",
+        return IoState_error_(IOSTATE, m, "unable to set position %i file path '%s'",
                        (int)pos, UTF8CSTRING(DATA(self)->path));
     }
 
@@ -957,7 +953,7 @@ IO_METHOD(IoFile, size) {
         fclose(fp);
         return IONUMBER(fileSize);
     } else {
-        IoState_error_(IOSTATE, m, "unable to open file '%s'",
+        return IoState_error_(IOSTATE, m, "unable to open file '%s'",
                        UTF8CSTRING(DATA(self)->path));
     }
 
@@ -974,9 +970,8 @@ IO_METHOD(IoFile, isOpen) {
 
 IO_METHOD(IoFile, assertOpen) {
     if (!DATA(self)->stream) {
-        IoState_error_(IOSTATE, m, "file '%s' not yet open",
+        return IoState_error_(IOSTATE, m, "file '%s' not yet open",
                        UTF8CSTRING(DATA(self)->path));
-        return IONIL(self);
     }
     return self;
 }
@@ -985,9 +980,8 @@ IO_METHOD(IoFile, assertWrite) {
     char *mode = IoSeq_asCString(DATA(self)->mode);
 
     if ((strcmp(mode, "r+")) && (strcmp(mode, "a+")) && (strcmp(mode, "w"))) {
-        IoState_error_(IOSTATE, m, "file '%s' not open for write",
+        return IoState_error_(IOSTATE, m, "file '%s' not open for write",
                        UTF8CSTRING(DATA(self)->path));
-        return IONIL(self);
     }
 
     return self;
@@ -1030,7 +1024,7 @@ IO_METHOD(IoFile, atPut) {
     if (fputc(c, DATA(self)->stream) == EOF) {
         int pos = IoMessage_locals_intArgAt_(
             m, locals, 0); // BUG - this may not be the same when evaled
-        IoState_error_(IOSTATE, m, "error writing to position %i in file '%s'",
+        return IoState_error_(IOSTATE, m, "error writing to position %i in file '%s'",
                        pos, UTF8CSTRING(DATA(self)->path));
     }
 

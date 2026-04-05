@@ -20,7 +20,7 @@ void IoState_fatalError_(IoState *self, char *error) {
     exit(-1);
 }
 
-void IoState_error_(IoState *self, IoMessage *m, const char *format, ...) {
+IoObject* IoState_error_(IoState *self, IoMessage *m, const char *format, ...) {
     IoSymbol *description;
 
     va_list ap;
@@ -30,6 +30,9 @@ void IoState_error_(IoState *self, IoMessage *m, const char *format, ...) {
     va_end(ap);
 
 #ifdef IOSTATE_SHOW_ERRORS
+    if (self->errorRaised) {
+        fputs("Warning, error state already raised in IoState_error_", stderr);
+    }
     fputs("\nIoState_error_: ", stderr);
     fputs(CSTRING(description), stderr);
     fputs("\n\n", stderr);
@@ -99,4 +102,5 @@ void IoState_error_(IoState *self, IoMessage *m, const char *format, ...) {
     // state->errorRaised and return early to avoid continuing
     // with invalid state. The eval loop checks errorRaised after
     // each CFunction call and unwinds frames.
+    return self->ioNil;
 }

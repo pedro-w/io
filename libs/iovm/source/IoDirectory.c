@@ -354,9 +354,8 @@ IO_METHOD(IoDirectory, items) {
     struct dirent *dp;
 
     if (!dirp) {
-        IoState_error_(IOSTATE, m, "Unable to open directory %s",
+        return IoState_error_(IOSTATE, m, "Unable to open directory %s",
                        UTF8CSTRING(DATA(self)->path));
-        return IONIL(self);
     }
 
     while ((dp = readdir(dirp)) != NULL) {
@@ -468,7 +467,7 @@ IO_METHOD(IoDirectory, createSubdirectory) {
     }
 
     if (ISFILE(currentItem)) {
-        IoState_error_(IOSTATE, m,
+        return IoState_error_(IOSTATE, m,
                        "Attempt to create directory %s on top of existing file",
                        UTF8CSTRING(subfolderName));
     } else {
@@ -510,9 +509,8 @@ IO_METHOD(IoDirectory, size) {
     struct dirent *dp;
 
     if (!dirp) {
-        IoState_error_(IOSTATE, m, "Unable to open directory %s",
+        return IoState_error_(IOSTATE, m, "Unable to open directory %s",
                        UTF8CSTRING(DATA(self)->path));
-        return IONIL(self);
     }
 
     while ((dp = readdir(dirp)) != NULL) {

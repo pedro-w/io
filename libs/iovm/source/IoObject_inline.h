@@ -421,9 +421,8 @@ IOINLINE IO_METHOD(IoObject, forward) {
         return IoObject_activate(forwardSlot, self, locals, m, context);
     }
 
-    IoState_error_(state, m, "'%s' does not respond to message '%s'",
+    return IoState_error_(state, m, "'%s' does not respond to message '%s'",
                    IoObject_name(self), CSTRING(IoMessage_name(m)));
-    return self;
 }
 
 IOINLINE IO_METHOD(IoObject, perform) {

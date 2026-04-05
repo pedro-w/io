@@ -101,7 +101,7 @@ IoMessage *IoMessage_newParse(void *state, IoLexer *lexer) {
             (IoState *)state, IoLexer_errorDescription(lexer));
         IoLexer_free(
             lexer); // hack for now - the caller should be responsible for this
-        IoState_error_(state, m, "compile error: %s", CSTRING(errorString));
+        return IoState_error_(state, m, "compile error: %s", CSTRING(errorString));
     }
 
     if (IoLexer_topType(lexer) == TERMINATOR_TOKEN) {
@@ -113,7 +113,7 @@ IoMessage *IoMessage_newParse(void *state, IoLexer *lexer) {
 
         if (IoLexer_topType(lexer) != NO_TOKEN) {
             // TODO: Exception as the end was expected
-            IoState_error_(state, self, "compile error: %s", "unused tokens");
+            return IoState_error_(state, self, "compile error: %s", "unused tokens");
         }
 
         return self;

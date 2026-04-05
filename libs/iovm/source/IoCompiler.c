@@ -48,7 +48,7 @@ IO_METHOD(IoObject, tokensForString) {
     if (IoLexer_errorToken(lexer)) {
         IoSymbol *errorString = IOSYMBOL(IoLexer_errorDescription(lexer));
         IoLexer_free(lexer);
-        IoState_error_(IOSTATE, NULL, "compile error: %s",
+        return IoState_error_(IOSTATE, NULL, "compile error: %s",
                        CSTRING(errorString));
     } else {
         IoToken *t;
